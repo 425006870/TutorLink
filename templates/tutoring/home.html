@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Browse sessions{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Find a peer tutor, or become one.</h1>
+  <p>Students who understand a subject light the way for classmates who are still learning it.</p>
+</section>
+
+<form method="get" class="search-bar">
+  <input type="search" name="q" value="{{ query }}" placeholder="Search by subject, topic, or tutor">
+  <select name="subject">
+    <option value="">All subjects</option>
+    {% for subject in subjects %}
+      <option value="{{ subject.pk }}" {% if subject.pk == selected_subject %}selected{% endif %}>{{ subject.name }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn">Search</button>
+</form>
+
+<h2>Upcoming sessions</h2>
+<div class="grid">
+  {% for session in sessions %}
+    <article class="card">
+      <span class="badge badge-{{ session.status }}">{{ session.get_status_display }}</span>
+      <h3>{{ session.subject.name }}</h3>
+      {% if session.topic %}<p>{{ session.topic }}</p>{% endif %}
+      <p class="muted">
+        Tutor: {{ session.tutor.get_full_name|default:session.tutor.username }}<br>
+        {{ session.date|date:"D, M j, Y" }} at {{ session.start_time|time:"g:i A" }}
+        ({{ session.duration_minutes }} min)<br>
+        Slots left: <strong>{{ session.slots_left }}</strong> of {{ session.slots }}
+      </p>
+      <a class="btn btn-small" href="{% url 'session_detail' session.pk %}">View details</a>
+    </article>
+  {% empty %}
+    <p class="muted">No upcoming sessions match your search.</p>
+  {% endfor %}
+</div>
+{% endblock %}
